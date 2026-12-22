@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>Craft Fair &amp; Exhibition Application Tracker · Open MSME</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Craft Fairs <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <div class="head">
+    <div>
+      <h1>Craft fair and exhibition tracker</h1>
+      <p class="hint" id="today-line"></p>
+    </div>
+    <div class="field">
+      <label for="currency">Currency <span class="hint" id="currency-hint"></span></label>
+      <select id="currency">
+        <option value="">Choose first…</option>
+        <option value="INR">₹ Indian rupee</option>
+        <option value="PHP">₱ Philippine peso</option>
+      </select>
+    </div>
+  </div>
+
+  <nav class="tabs seg" aria-label="Sections">
+    <button type="button" data-tab="next" aria-pressed="true">Next up</button>
+    <button type="button" data-tab="fairs" aria-pressed="false">Fairs</button>
+    <button type="button" data-tab="calendar" aria-pressed="false">Calendar</button>
+    <button type="button" data-tab="ranking" aria-pressed="false">Which fairs paid</button>
+    <button type="button" data-tab="about" aria-pressed="false">Data and rules</button>
+  </nav>
+
+  <p class="flash" id="flash" role="status" aria-live="polite" hidden></p>
+
+  <section class="card panel" id="panel-next">
+    <h2>Next up</h2>
+    <p class="headline" id="headline"></p>
+    <div id="actions"></div>
+    <h3>Date clashes</h3>
+    <div id="clashes"></div>
+    <p class="note">This page knows only what you typed. It does not look up fairs or deadlines, and it cannot remind you while it is closed. A closing date counts as open for the whole day: ask the organiser for the hour.</p>
+  </section>
+
+  <section class="card panel" id="panel-fairs" hidden>
+    <div class="btnrow first"><button class="btn primary" type="button" id="add">Add a fair</button></div>
+
+    <form id="fair-form" class="sheet" hidden novalidate>
+      <h2 id="fair-form-title" tabindex="-1">Add a fair</h2>
+      <div class="row2">
+        <div class="field"><label for="f-name">Name of the fair <span class="hint">same name each year, so its years are ranked together</span></label><input type="text" id="f-name" list="names" maxlength="200" autocomplete="off"><datalist id="names"></datalist></div>
+        <div class="field"><label for="f-city">City or venue <span class="hint">the same fair in two cities is ranked as two</span></label><input type="text" id="f-city" maxlength="200" autocomplete="off"></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="f-starts">First day of the fair</label><input type="date" id="f-starts"></div>
+        <div class="field"><label for="f-ends">Last day</label><input type="date" id="f-ends"></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="f-daysBefore">Days needed before <span class="hint">travel and set-up</span></label><input type="number" id="f-daysBefore" min="0" max="30" step="1"></div>
+        <div class="field"><label for="f-daysAfter">Days needed after <span class="hint">packing and the way home</span></label><input type="number" id="f-daysAfter" min="0" max="30" step="1"></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="f-opens">Applications open</label><input type="date" id="f-opens"></div>
+        <div class="field"><label for="f-closes">Applications close</label><input type="date" id="f-closes"></div>
+      </div>
+      <label class="tick"><input type="checkbox" id="f-confirmed"> <span>The organiser has announced all these dates. Leave this empty if any date is a guess from last year.</span></label>
+      <div class="field"><label for="f-applyAt">Where to apply <span class="hint">web address, office or phone</span></label><input type="text" id="f-applyAt" maxlength="1000" autocomplete="off"></div>
+      <div class="row2">
+        <div class="field"><label for="f-jury">How sellers are selected</label>
+          <select id="f-jury">
+            <option value="unknown">I do not know yet</option>
+            <option value="none">No jury</option>
+            <option value="photos">Jury, from photos or a form</option>
+            <option value="samples">Jury, from samples I send</option>
+          </select></div>
+        <div class="field"><label for="f-juryNeeds">What the jury wants</label><input type="text" id="f-juryNeeds" maxlength="1000" placeholder="number of photos or pieces, sizes" autocomplete="off"></div>
+      </div>
+      <div class="row2" id="samples-row" hidden>
+        <div class="field"><label for="f-samplesDue">Samples must arrive by</label><input type="date" id="f-samplesDue"></div>
+        <label class="tick low"><input type="checkbox" id="f-samplesSent"> <span>Samples sent</span></label>
+      </div>
+      <div class="field"><label for="f-documents">Documents the organiser asks for <span class="hint">one on each line, tick them off later on the fair's card</span></label><textarea id="f-documents" rows="4"></textarea></div>
+      <div class="row2">
+        <div class="field"><label for="f-stallFee">Stall fee quoted <span class="hint cur">with application fee and tax</span></label><input type="text" inputmode="decimal" id="f-stallFee" autocomplete="off"></div>
+        <div class="field"><label for="f-payBy">Pay for the stall by</label><input type="date" id="f-payBy"></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="f-status">Status</label><select id="f-status"></select></div>
+        <div class="field" id="notReturned-field" hidden><label for="f-notReturned">Money not returned to you <span class="hint cur">0 if none</span></label><input type="text" inputmode="decimal" id="f-notReturned" autocomplete="off"></div>
+      </div>
+      <div class="field"><label for="f-notes">Notes</label><textarea id="f-notes" rows="2" maxlength="2000"></textarea></div>
+      <p class="formerror" role="alert" hidden></p>
+      <div class="btnrow"><button class="btn primary" type="submit">Save the fair</button><button class="btn ghost" type="button" data-cancel>Cancel</button></div>
+    </form>
+
+    <form id="log-form" class="sheet" hidden novalidate>
+      <h2 id="log-form-title" tabindex="-1">Sales and costs</h2>
+      <p class="hint">Leave a box empty if you do not know the figure yet, and type 0 if there was none. A fair is ranked only when the five boxes marked * are filled. Enter sales without any GST or VAT you have to pay on to the government.</p>
+      <h3>Money in</h3>
+      <div class="row2">
+        <div class="field"><label for="l-sales">Sales at the fair * <span class="hint cur">after refunds</span></label><input type="text" inputmode="decimal" id="l-sales" autocomplete="off"></div>
+        <div class="field"><label for="l-later">Orders afterwards <span class="hint cur">from people you met there, once paid</span></label><input type="text" inputmode="decimal" id="l-later" autocomplete="off"></div>
+      </div>
+      <div class="field"><label for="l-leads">Leads <span class="hint">buyers and shops whose contact you took: counted, never valued</span></label><input type="number" id="l-leads" min="0" step="1"></div>
+      <h3>Money out</h3>
+      <div class="field"><label for="l-goods">Cost of the goods sold * <span class="hint cur">materials and making wages, for both boxes above</span></label><input type="text" inputmode="decimal" id="l-goods" autocomplete="off"></div>
+      <div class="row2">
+        <div class="field"><label for="l-stall">Stall cost * <span class="hint cur">application and stall fees, power, furniture; not a deposit you got back</span></label><input type="text" inputmode="decimal" id="l-stall" autocomplete="off"><p class="hint" id="quoted"></p></div>
+        <div class="field"><label for="l-travel">Travel and stay * <span class="hint cur">tickets, freight both ways, room, food</span></label><input type="text" inputmode="decimal" id="l-travel" autocomplete="off"></div>
+      </div>
+      <div class="field"><label for="l-other">Helpers and other costs * <span class="hint cur">stall helpers, packing, card charges, samples given away</span></label><input type="text" inputmode="decimal" id="l-other" autocomplete="off"></div>
+      <div class="field"><label for="l-note">What to do differently next time</label><textarea id="l-note" rows="2" maxlength="2000"></textarea></div>
+      <p class="formerror" role="alert" hidden></p>
+      <div class="btnrow"><button class="btn primary" type="submit">Save sales and costs</button><button class="btn ghost" type="button" data-cancel>Cancel</button><button class="btn ghost" type="button" id="log-clear">Remove this log</button></div>
+    </form>
+
+    <div id="cards"></div>
+  </section>
+
+  <section class="card panel" id="panel-calendar" hidden>
+    <h2 id="cal-title">Calendar</h2>
+    <div class="btnrow first">
+      <button class="btn ghost" type="button" id="cal-back">Earlier</button>
+      <button class="btn ghost" type="button" id="cal-now">Today</button>
+      <button class="btn ghost" type="button" id="cal-on">Later</button>
+      <button class="btn ghost" type="button" data-print>Print</button>
+    </div>
+    <p class="legend"><span><i class="key window"></i> applications open</span><span><i class="key away"></i> travel and set-up</span><span><i class="key fair-bar"></i> fair days</span><span><i class="key now"></i> today</span></p>
+    <div id="calendar"></div>
+    <div id="cal-missing"></div>
+  </section>
+
+  <section class="card panel" id="panel-ranking" hidden>
+    <h2>Which fairs paid, best first</h2>
+    <p id="coverage"></p>
+    <div class="field"><label for="rank-by">Rank by</label>
+      <select id="rank-by">
+        <option value="rankKept">Money kept at each edition</option>
+        <option value="rankPer100">Money kept for each 100 spent on the fair</option>
+        <option value="rankPerDay">Money kept for each day away</option>
+      </select></div>
+    <div class="tablewrap" tabindex="0" id="rank-wrap" hidden>
+      <table class="breakdown board" id="rank-table"><thead><tr>
+        <th>Rank</th><th>Fair</th><th class="num">Kept at each edition</th><th class="num" id="per100-head">Kept per 100 spent</th><th class="num">Kept per day away</th>
+        <th class="num">Total income</th><th class="num">Total goods cost</th><th class="num">Total fair costs</th><th class="num">Leads</th>
+      </tr></thead><tbody></tbody></table>
+    </div>
+    <div id="left-out"></div>
+    <div id="not-done"></div>
+    <p class="note">Kept = sales + paid later orders − cost of the goods sold − stall, travel, helper and other costs. Your own unpaid time is not taken off: compare "kept per day away" with what a day at your workbench earns. A top rank is not a promise about next season, and a fair can be first in this list and still have lost money.</p>
+    <div class="btnrow"><button class="btn ghost" type="button" data-print>Print</button><a class="btn ghost" href="api/craft-fairs.csv">Download all fairs (CSV)</a></div>
+  </section>
+
+  <section class="card panel" id="panel-about" hidden>
+    <h2>Your data</h2>
+    <p>Everything is in one file on this computer:</p>
+    <pre tabindex="0" id="data-file"></pre>
+    <p>Copy that file to keep a backup. It is not encrypted: anyone who can sign in to this account on this computer, manage the computer, or open a copy of the file can read it. Nothing is sent anywhere, and two devices do not share data.</p>
+    <div class="btnrow"><a class="btn ghost" href="api/craft-fairs.csv">Download all fairs (CSV)</a></div>
+    <h2>How it counts</h2>
+    <ul class="rules">
+      <li>These are this tool's own rules. No law, scheme or organiser sets them, and it holds no fair's dates, fees or conditions: get those from the organiser each year.</li>
+      <li><strong>Deadlines.</strong> A date is late from the day after it. "Soon" means within <span id="soon"></span> days, counted by this computer's clock. A missing date is listed as not known, never as nothing due.</li>
+      <li><strong>Documents.</strong> A tick means you have the paper. The tool does not check whether it is still valid on the day of the fair.</li>
+      <li><strong>Clashes.</strong> Two fairs clash when their days overlap, first and last days included, or when the travel and set-up days you gave overlap. It warns and never blocks. Fairs marked "Not selected" or "Not going" are ignored. Fairs without dates cannot be checked and are named.</li>
+      <li><strong>Accepted is not confirmed.</strong> The stall counts as yours only when you mark it "Paid, stall confirmed". Use that status too when there is nothing to pay.</li>
+      <li><strong>Ranking.</strong> Only fairs that are over, with sales and all costs filled in. Years of one fair in one city are combined: money per edition is the average, the other two divide the totals. Results are rounded to the nearest paisa or centavo, halves away from zero. Equal results share a rank.</li>
+      <li><strong>Days away</strong> are the fair days plus the days before and after.</li>
+      <li><strong>Money lost</strong> on a fair you did not do is shown under the ranking and is not taken off it.</li>
+    </ul>
+  </section>
+
+</main>
+
+<footer class="foot"><div class="wrap"><span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">Part of Open MSME</a></span><span>MIT licence</span><span>Runs on this computer. Nothing is sent anywhere.</span></div></footer>
+
+<script src="assets/ui.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

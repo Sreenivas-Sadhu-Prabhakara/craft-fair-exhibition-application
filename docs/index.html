@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>Craft Fair &amp; Exhibition Application Tracker · Open MSME</title>
+<meta name="description" content="A free offline tool for craft makers who apply to fairs: it tracks application deadlines, jury samples, stall fees and documents, warns when dates clash, and ranks past fairs by the money you kept.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Craft Fairs <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Craft · India and the Philippines</p>
+    <h1>Craft fair and exhibition application tracker</h1>
+    <p class="lede">Every fair has its own closing date, jury, stall fee and list of papers. Keep them in one place, see which dates clash, and find out after the season which fairs left you with money.</p>
+    <div class="who">
+      <span class="pill">Artisans, craft brands, cooperatives</span>
+      <span class="pill">Rupees or pesos</span>
+      <span class="pill">Runs on your computer, offline</span>
+    </div>
+  </section>
+
+  <div class="prose">
+    <h2>What it does</h2>
+    <ul>
+      <li><strong>Next up.</strong> What is late, what is due within 14 days, and what you have not found out yet: closing dates, sample deadlines, papers not ready, stall fees to pay.</li>
+      <li><strong>Fairs.</strong> One card for each fair, with its status: not applied yet, applied, waitlisted, accepted, paid, not selected, not going.</li>
+      <li><strong>Calendar.</strong> Six months at a time, with application windows, travel days and fair days.</li>
+      <li><strong>Date clashes.</strong> Fairs whose days overlap, or whose travel and set-up days overlap. A fair without dates is named as not checked.</li>
+      <li><strong>Which fairs paid.</strong> Sales, later orders, leads and costs for each fair that is over, ranked three ways.</li>
+    </ul>
+
+    <h2>A worked example</h2>
+    <p>The fairs and amounts here are made up.</p>
+  </div>
+
+  <pre tabindex="0"><code>                                 Autumn Craft Bazaar   Heritage Village Mela
+Sales at the fair                          ₹82,000               ₹2,10,000
+Orders afterwards, paid                    ₹15,000                      ₹0
+Cost of the goods sold                    −₹38,800                −₹96,000
+Stall                                     −₹12,000                −₹35,000
+Travel and stay                            −₹9,500                −₹28,000
+Helpers and other                          −₹4,500                −₹14,000
+Kept                                       ₹32,200                 ₹37,000
+
+Days away (fair, travel, set-up)                 7                      19
+Kept per day away                        ₹4,600.00               ₹1,947.37
+Kept per ₹100 spent on the fair            ₹123.85                  ₹48.05</code></pre>
+
+  <div class="prose">
+    <p>The mela sold more than twice as much and comes first on money kept. The bazaar comes first on the other two measures, because it took 7 days instead of 19 and cost about a third as much. The tool shows all three and leaves the choice to you. It also marks each fair as "one edition only", since one year is weak evidence.</p>
+
+    <h2>What it will not tell you</h2>
+    <ul>
+      <li>It holds no fair's dates, fees or conditions. You type what the organiser announces, and mark dates that are still a guess.</li>
+      <li>It does not apply for you, send samples, or remind you while it is closed.</li>
+      <li>It does not say that nothing is due when a date is missing. It lists the missing date.</li>
+      <li>It does not rank a fair until its sales and all its costs are filled in. Leads are counted and never turned into money.</li>
+      <li>Your own unpaid time is not taken off the result. Tax is not worked out.</li>
+      <li>A clash is a warning. If you have two teams, you can do both fairs.</li>
+    </ul>
+
+    <h2>Run it</h2>
+    <p>You need <a href="https://go.dev/dl/">Go 1.25 or later</a> to build it once. After that it is a single file.</p>
+  </div>
+
+  <pre tabindex="0"><code>git clone https://github.com/sreenivas-sadhu-prabhakara/craft-fair-exhibition-application
+cd craft-fair-exhibition-application
+go build
+./craft-fair-exhibition-application</code></pre>
+
+  <div class="prose">
+    <p>Then open <code>http://127.0.0.1:8080</code> in your browser. To use another port or data file:</p>
+  </div>
+
+  <pre tabindex="0"><code>./craft-fair-exhibition-application -addr 127.0.0.1:9000 -data /path/to/my-fairs-data.json</code></pre>
+
+  <div class="prose">
+    <h2>Your data</h2>
+    <p>Everything stays in one file on your computer. It is not encrypted, so anyone who can sign in to your account or copy the file can read it. Copy the file to keep a backup.</p>
+
+    <h2>Related tools</h2>
+    <ul>
+      <li><a href="https://sreenivas-sadhu-prabhakara.github.io/living-wage-craft-pricing-calculator/">Living-Wage Craft Pricing Calculator</a>: work out what your goods cost to make before you fill in "cost of the goods sold".</li>
+      <li><a href="https://sreenivas-sadhu-prabhakara.github.io/offline-mela-bazaar-pos/">Offline Mela/Bazaar POS</a>: record sales at the stall.</li>
+      <li><a href="https://sreenivas-sadhu-prabhakara.github.io/wholesale-linesheet-generator/">Wholesale Linesheet Generator</a>: follow up the shops you met.</li>
+      <li><a href="https://sreenivas-sadhu-prabhakara.github.io/client-side-craft-photo-studio/">Client-Side Craft Photo Studio</a>: prepare photos for a jury.</li>
+    </ul>
+  </div>
+
+</main>
+
+<footer class="foot"><div class="wrap"><span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">Part of Open MSME</a></span><span><a href="https://github.com/sreenivas-sadhu-prabhakara/craft-fair-exhibition-application">Source code</a></span><span>MIT licence</span></div></footer>
+
+<script src="assets/ui.js"></script>
+</body>
+</html>

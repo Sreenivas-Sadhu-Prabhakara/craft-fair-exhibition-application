@@ -1,0 +1,14 @@
+/craft-fair-exhibition-application
+/craft-fair-exhibition-application.exe
+.tmp/
+
+# the maker's own fairs and money: never commit them
+*-data.json
+*-data.json.tmp-*
+craft-fairs.csv
+
+.DS_Store
+*.swp
+*~
+.idea/
+.vscode/
