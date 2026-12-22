@@ -62,7 +62,7 @@
       headers: body ? { "Content-Type": "application/json" } : {},
       body: body ? JSON.stringify(body) : undefined
     }).catch(function () {
-      throw new Error("NOT SAVED OR LOADED: the tool is not answering. Is its window still open? What you typed is still on this page.");
+      throw new Error("NOT SAVED OR LOADED: the tool is not answering. Is its window still open? Anything typed in an open form is still there.");
     }).then(function (res) {
       return res.json().then(function (data) {
         if (res.ok) return data;

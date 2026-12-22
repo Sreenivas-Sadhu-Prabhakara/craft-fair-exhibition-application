@@ -162,7 +162,7 @@ type Book struct {
 func New() *Book { return &Book{Version: 1, NextID: 1, Fairs: []Fair{}} }
 
 // ErrChanged reports an edit made from an out-of-date copy.
-var ErrChanged = errors.New("nothing was saved, because this fair was changed or deleted in another window. The list is now up to date. If a form is open, note what you typed, press Cancel and open the fair again")
+var ErrChanged = errors.New("nothing was saved, because this fair was changed or deleted after you opened it. The list is now up to date. If a form is open, note what you typed, press Cancel and open the fair again")
 
 // HasMoney reports whether any amount is recorded.
 func (b *Book) HasMoney() bool {
