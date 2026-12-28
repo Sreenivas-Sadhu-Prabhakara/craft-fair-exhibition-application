@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"regexp"
 	"strings"
+	"unicode"
 	"unicode/utf8"
 )
 
@@ -140,7 +141,19 @@ func (f Fair) series() string {
 	return f.Name
 }
 
-func (f Fair) seriesKey() string { return strings.ToLower(f.series() + "\n" + f.City) }
+func (f Fair) seriesKey() string { return matchKey(f.series()) + "\n" + matchKey(f.City) }
+
+// matchKey keeps only letters, digits and marks, lower-cased, so that
+// "Sikat-Pinoy" and "sikat pinoy." are one fair. Marks stay: they are the
+// vowel signs of Indic scripts, and dropping them would merge different words.
+func matchKey(s string) string {
+	return strings.Map(func(r rune) rune {
+		if unicode.IsLetter(r) || unicode.IsDigit(r) || unicode.IsMark(r) {
+			return unicode.ToLower(r)
+		}
+		return -1
+	}, s)
+}
 
 func (f Fair) hasMoney() bool {
 	if f.StallFee != nil || f.NotReturned != nil {

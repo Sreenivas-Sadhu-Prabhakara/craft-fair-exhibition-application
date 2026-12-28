@@ -346,6 +346,12 @@ func TestDuplicatesStaleEditsAndHistory(t *testing.T) {
 	if _, err := b.Put(Fair{Name: "haat", City: "pune", Status: Applied, Jury: JuryNone, Starts: "2027-03-01", Ends: "2027-03-03"}, today); err == nil {
 		t.Error("the same edition was recorded twice")
 	}
+	if _, err := b.Put(Fair{Name: "Haat.", City: "Pune ", Status: Applied, Jury: JuryNone, Starts: "2027-03-01", Ends: "2027-03-03"}, today); err == nil {
+		t.Error("the same edition typed with a full stop was recorded twice")
+	}
+	if matchKey("Sikat-Pinoy") != matchKey("sikat pinoy") || matchKey("दिल्ली हाट") == matchKey("दलल हट") {
+		t.Errorf("look-alike names: %q %q %q", matchKey("Sikat-Pinoy"), matchKey("sikat pinoy"), matchKey("दिल्ली हाट"))
+	}
 	f := b.Fairs[0]
 	f.Status = Applied
 	f.History = []Change{{Paid, "2020-01-01"}} // what a client sends as history is ignored

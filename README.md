@@ -27,7 +27,7 @@ Artisans, craft brands and cooperatives who apply to juried craft fairs and gove
 | Clash | Two fairs not marked "Not selected" or "Not going" share a day, first and last days included, or their travel and set-up days overlap. Overlaps that are already over are left out. | `internal/fairs/plan.go` |
 | Kept | Sales + paid later orders − cost of goods sold − stall − travel and stay − helpers and other. | `internal/fairs/rank.go` |
 | Ranked | Only fairs marked paid that are over and have sales and all four costs filled in. Others are listed with the reason. An empty "orders afterwards" box counts as nothing, and says so if you took leads. | `internal/fairs/rank.go` |
-| One fair, many years | Editions with the same name and city are combined, ignoring capitals and a year such as 2026 or 2025-26 in the name. Kept per edition is the average. The other two measures divide the totals. | `internal/fairs/rank.go` |
+| One fair, many years | Editions with the same name and city are combined, ignoring capitals, spaces, punctuation and a year such as 2026 or 2025-26 in the name. Kept per edition is the average. The other two measures divide the totals. | `internal/fairs/rank.go` |
 | Kept per 100 | Kept × 100 ÷ (stall + travel and stay + helpers and other). Cost of goods is not in the divisor. Blank when the fair cost nothing. | `internal/fairs/rank.go` |
 | Days away | Fair days plus the days before and after. | `internal/fairs/rank.go` |
 | Rounding | To the nearest paisa or centavo, halves away from zero. Amounts are whole paise or centavos, never binary floats. | `internal/fairs/values.go` |
