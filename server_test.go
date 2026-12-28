@@ -98,7 +98,15 @@ func TestOtherWebsitesCannotReadOrWrite(t *testing.T) {
 }
 
 func TestDamagedFileStopsTheProgramAndIsKept(t *testing.T) {
-	for _, content := range []string{"", "{", `{"fairs":[]}`, `{"version":2}`} {
+	good := `{"id":1,"rev":1,"name":"Haat","jury":"none","status":"applied","documents":[],"history":[{"status":"applied","recorded":"2026-12-01"}]}`
+	for _, content := range []string{"", "{", `{"fairs":[]}`, `{"version":2}`,
+		// Parseable, but nothing this tool could have written (review): each used to open and break a page.
+		`{"version":1,"nextId":2,"fairs":null}`,
+		`{"version":1,"nextId":2,"fairs":[` + strings.Replace(good, `"status":"applied"`, `"status":"bogus"`, 1) + `]}`,
+		`{"version":1,"nextId":2,"fairs":[` + good + `,` + good + `]}`,
+		`{"version":1,"nextId":2,"fairs":[` + strings.Replace(good, `"history":[{"status":"applied","recorded":"2026-12-01"}]`, `"history":[]`, 1) + `]}`,
+		`{"version":1,"nextId":2,"fairs":[` + strings.Replace(good, `"jury":"none"`, `"jury":"none","stallFee":"100"`, 1) + `]}`,
+	} {
 		path := filepath.Join(t.TempDir(), "fairs-data.json")
 		if err := os.WriteFile(path, []byte(content), 0o600); err != nil {
 			t.Fatal(err)
@@ -109,6 +117,17 @@ func TestDamagedFileStopsTheProgramAndIsKept(t *testing.T) {
 		if after, _ := os.ReadFile(path); string(after) != content {
 			t.Errorf("%q was changed", content)
 		}
+	}
+}
+
+func TestAGoodFileStillOpens(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "fairs-data.json")
+	content := `{"version":1,"currency":"INR","nextId":2,"fairs":[{"id":1,"rev":3,"name":"Haat","jury":"none","status":"paid","starts":"2026-01-10","ends":"2026-01-10","documents":[],"stallFee":"500","history":[{"status":"paid","recorded":"2026-01-01"}],"log":{"sales":"100","goods":"0","stall":"0","travel":"0","other":"0"}}]}`
+	if err := os.WriteFile(path, []byte(content), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := OpenStore(path); err != nil {
+		t.Fatal(err)
 	}
 }
 

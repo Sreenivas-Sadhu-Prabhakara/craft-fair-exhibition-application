@@ -53,6 +53,9 @@ func decodeBook(raw []byte) (*fairs.Book, error) {
 	if book.Version != 1 {
 		return nil, fmt.Errorf("it is not a version 1 file of this tool (found version %d)", book.Version)
 	}
+	if err := book.Check(); err != nil {
+		return nil, err
+	}
 	return book, nil
 }
 

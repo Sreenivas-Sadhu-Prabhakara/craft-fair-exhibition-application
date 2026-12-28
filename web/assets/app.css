@@ -79,6 +79,14 @@ pre { white-space:pre-wrap; overflow-wrap:anywhere; }
   .row2 { grid-template-columns:1fr; gap:0; }
   section.card { padding:16px 14px; }
 }
+/* On a phone each ranked fair becomes a block with its labels: scrolled sideways, the figure being ranked by sat off the edge. */
+@media screen and (max-width:620px) {
+  .board, .board tbody, .board tr, .board td { display:block; min-width:0; }
+  .board thead { display:none; }
+  .board tr { padding:10px 0; border-bottom:1px solid var(--line-2); }
+  .breakdown.board tr > td { border:0; padding:3px 0; text-align:left; }
+  .board td[data-label]::before { content:attr(data-label); font-family:var(--sans); font-size:.8rem; color:var(--ink-3); }
+}
 @media print {
   .tabs, .flash, .head .field, .sheet, .small { display:none; }
   .tablewrap { overflow:visible; }

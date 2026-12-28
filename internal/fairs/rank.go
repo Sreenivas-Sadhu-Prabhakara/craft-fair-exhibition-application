@@ -78,6 +78,7 @@ func (b *Book) Rank(today Date) Ranking {
 	sort.SliceStable(fairs, func(i, j int) bool { return fairs[i].Starts < fairs[j].Starts })
 
 	rows, lost, order := map[string]*Row{}, map[string]Money{}, []string{}
+	losses := map[string][]string{} // editions that lost money, which an average would hide
 	for _, f := range fairs {
 		key := f.seriesKey()
 		if !f.Status.live() {
@@ -105,6 +106,9 @@ func (b *Book) Rank(today Date) Ranking {
 			continue
 		}
 		out.Counted++
+		if r.Kept < 0 {
+			losses[key] = append(losses[key], fmt.Sprintf("%s: this edition lost %s %s, which the average per edition hides.", f.Starts[:4], b.Currency, (-r.Kept).String()))
+		}
 		row := rows[key]
 		if row == nil {
 			row = &Row{Notes: []string{}}
@@ -139,6 +143,9 @@ func (b *Book) Rank(today Date) Ranking {
 		}
 		if len(row.Years) == 1 {
 			row.Notes = append([]string{"One edition only: one good or bad year is weak evidence."}, row.Notes...)
+		}
+		if len(row.Years) > 1 {
+			row.Notes = append(row.Notes, losses[key]...)
 		}
 		if lost[key] > 0 {
 			row.Notes = append(row.Notes, "The figures leave out money lost on an edition you did not do: see below.")

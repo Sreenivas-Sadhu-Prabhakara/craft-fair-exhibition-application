@@ -374,7 +374,7 @@
       : "Nothing to rank yet: no fair marked as paid is over.";
     byId("per100-head").textContent = "Kept per " + (state.currency === "PHP" ? "₱" : state.currency ? "₹" : "") + "100 spent on the fair";
     byId("rank-wrap").hidden = !r.rows.length;
-    var body = byId("rank-table").tBodies[0];
+    var body = byId("rank-table").tBodies[0], heads = byId("rank-table").tHead.rows[0].cells;
     body.replaceChildren();
     r.rows.slice().sort(function (a, b) { return (a[by] || 1e9) - (b[by] || 1e9); }).forEach(function (row) {
       var name = put(el("td"), el("strong", "", row.name));
@@ -382,9 +382,11 @@
       put(name, el("span", "chip " + sign[0], sign[1]),
         el("span", "hint", (row.city ? row.city + ". " : "") + plural(row.years.length, "edition", "editions") + ": " + row.years.join(", ") + ", " + plural(row.total.days, "day", "days") + " away."));
       row.notes.forEach(function (n) { name.appendChild(el("span", "hint", n)); });
-      put(body, put(el("tr"), el("td", "num", row[by] ? String(row[by]) : "–"), name,
+      var tr = put(el("tr"), el("td", "num", row[by] ? String(row[by]) : "–"), name,
         el("td", "num", money(row.kept)), el("td", "num", row.per100 === null ? "no fair costs" : money(row.per100)), el("td", "num", money(row.perDay)),
-        el("td", "num", money(row.total.income)), el("td", "num", money(row.total.goods)), el("td", "num", money(row.total.fairCosts)), el("td", "num", row.leads === null ? "not recorded" : String(row.leads))));
+        el("td", "num", money(row.total.income)), el("td", "num", money(row.total.goods)), el("td", "num", money(row.total.fairCosts)), el("td", "num", row.leads === null ? "not recorded" : String(row.leads)));
+      Array.prototype.forEach.call(tr.cells, function (c, i) { c.setAttribute("data-label", heads[i].textContent + ": "); }); // shown when a phone stacks the row
+      body.appendChild(tr);
     });
 
     function list(host, title, items, lineOf) {
@@ -441,7 +443,7 @@
   byId("f-status").addEventListener("change", showParts);
 
   function openFair(f) {
-    var blank = { id: 0, rev: 0, daysBefore: 1, daysAfter: 1, jury: "unknown", status: "considering", documents: [], history: [], log: null };
+    var blank = { id: 0, rev: 0, daysBefore: "", daysAfter: "", jury: "unknown", status: "considering", documents: [], history: [], log: null };
     editing = f || blank;
     byId("fair-form").reset();
     statusOptions(byId("f-status"));
@@ -464,8 +466,10 @@
     FAIR_TEXT.forEach(function (k) { f[k] = byId("f-" + k).value; });
     f.stallFee = amountOrNull("f-stallFee");
     f.notReturned = byId("notReturned-field").hidden ? null : amountOrNull("f-notReturned");
-    f.daysBefore = whole("f-daysBefore", "Days needed before", 0);
-    f.daysAfter = whole("f-daysAfter", "Days needed after", 0);
+    f.daysBefore = whole("f-daysBefore", "Days needed before", null);
+    f.daysAfter = whole("f-daysAfter", "Days needed after", null);
+    // No guess here: a one-day haat saved as 1 + 1 travel days reads as 3 days away, a third of its true kept per day.
+    if (f.daysBefore === null || f.daysAfter === null) throw new Error("Fill in the days needed before and after the fair: type 0 for a fair in your own town. They count in clashes and in money kept per day away.");
     f.confirmed = byId("f-confirmed").checked;
     f.samplesSent = byId("f-samplesSent").checked;
     if (f.jury !== "samples") { f.samplesDue = ""; f.samplesSent = false; }

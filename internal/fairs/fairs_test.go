@@ -269,7 +269,7 @@ func TestRankingJoinsEditionsAndSaysHowThinItIs(t *testing.T) {
 	if winter.Name != "winter bazaar" || strings.Join(winter.Years, " ") != "2024 2025" || winter.Kept != 250000 || *winter.Per100 != 2500 || winter.PerDay != 62500 || winter.Rank100 != 2 {
 		t.Errorf("winter: %+v", winter)
 	}
-	if len(winter.Notes) != 1 || !strings.Contains(winter.Notes[0], "money lost") {
+	if len(winter.Notes) != 2 || winter.Notes[0] != "2025: this edition lost INR 5000.00, which the average per edition hides." || !strings.Contains(winter.Notes[1], "money lost") {
 		t.Errorf("winter notes: %v", winter.Notes)
 	}
 	if free.Kept != -5000 || free.Per100 != nil || free.Rank100 != 0 || free.RankKept != 3 {
@@ -283,6 +283,26 @@ func TestRankingJoinsEditionsAndSaysHowThinItIs(t *testing.T) {
 	}
 	if r.Lost != 75000 || len(r.NotDone) != 2 || r.NotDone[0].Name != "Refused" || r.NotDone[0].Why == "" {
 		t.Errorf("not done: %+v lost %v", r.NotDone, r.Lost)
+	}
+}
+
+// Hazard (review): a fair that kept 17,999.50 one year and lost 1,500 the next
+// ranked first as "Kept money", with nothing to say the latest edition lost.
+func TestAveragingDoesNotHideALosingEdition(t *testing.T) {
+	b := book(t,
+		Fair{Name: "Winter Craft Bazaar 2025", City: "Pune", Status: Paid, Starts: "2025-12-12", Ends: "2025-12-14", Log: fullLog(t, "48,500", "6000", "21000", "9500", "4200", "1800.50")},
+		Fair{Name: "winter craft bazaar 2026", City: "pune", Status: Paid, Starts: "2026-12-11", Ends: "2026-12-13", Log: fullLog(t, "30000", "", "15000", "11000", "4500", "1000")},
+		Fair{Name: "One Loss", Status: Paid, Starts: "2026-02-10", Ends: "2026-02-10", Log: fullLog(t, "100", "", "150", "0", "0", "0")},
+	)
+	rows := b.Rank(today).Rows
+	// (17,999.50 - 1,500) / 2 = 8,249.75 an edition.
+	if rows[0].Kept != 824975 || len(rows[0].Notes) != 1 || rows[0].Notes[0] != "2026: this edition lost INR 1500.00, which the average per edition hides." {
+		t.Fatalf("%+v", rows[0])
+	}
+	for _, n := range rows[1].Notes { // one edition: its own result already says it lost
+		if strings.Contains(n, "average") {
+			t.Errorf("single edition got %q", n)
+		}
 	}
 }
 

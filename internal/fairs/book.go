@@ -200,6 +200,32 @@ func (b *Book) SetCurrency(code string) error {
 	return nil
 }
 
+// Check refuses a book read from disk that this tool could not have written,
+// so a damaged file stops the program instead of showing wrong answers.
+func (b *Book) Check() error {
+	if b.Fairs == nil {
+		return errors.New("it has no list of fairs")
+	}
+	if b.Currency != "" && b.Currency != "INR" && b.Currency != "PHP" {
+		return fmt.Errorf("its currency %q is not one this tool knows", b.Currency)
+	}
+	if b.Currency == "" && b.HasMoney() {
+		return errors.New("it holds amounts but no currency")
+	}
+	seen := map[int]bool{}
+	for i, f := range b.Fairs {
+		if f.ID <= 0 || f.ID >= b.NextID || seen[f.ID] || f.Rev <= 0 || len(f.History) == 0 {
+			return fmt.Errorf("fair %d in the file has a missing or repeated number, or no history", i+1)
+		}
+		seen[f.ID] = true
+		// A log was checked against the day it was saved; a clock set back since must not lock the maker out.
+		if err := f.check("2100-12-31"); err != nil {
+			return fmt.Errorf("fair %d in the file (%s): %w", i+1, f.Name, err)
+		}
+	}
+	return nil
+}
+
 // Put adds a fair (ID 0) or replaces one, after checking all of it.
 func (b *Book) Put(in Fair, today Date) (Fair, error) {
 	if err := in.check(today); err != nil {
